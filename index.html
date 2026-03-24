@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hub — Company Intranet</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #f3f2f1;
+    color: #323130;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  a { text-decoration: none; color: inherit; }
+  button { cursor: pointer; font-family: inherit; }
+
+  /* ── SharePoint top bar ── */
+  .sp-bar {
+    background: #1a1a2e;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .sp-logo { color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .02em; opacity: .9; }
+  .sp-search {
+    flex: 1; max-width: 340px;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,.65);
+    outline: none;
+  }
+  .sp-search::placeholder { color: rgba(255,255,255,.45); }
+  .sp-search:focus { background: rgba(255,255,255,.2); }
+  .sp-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .sp-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: rgba(255,255,255,.8);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .sp-icon:hover { background: rgba(255,255,255,.25); }
+  .sp-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #e8b94a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #1a1a2e;
+    cursor: pointer;
+  }
+
+  /* ── Site nav ── */
+  .site-nav {
+    background: #fff;
+    border-bottom: 1px solid #edebe9;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    overflow-x: auto;
+    gap: 0;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px 10px 0;
+    margin-right: 16px;
+    border-right: 1px solid #edebe9;
+    flex-shrink: 0;
+  }
+  .nav-leaf {
+    width: 18px; height: 18px;
+    background: #3b6d11;
+    border-radius: 50% 0 50% 0;
+    transform: rotate(-10deg);
+  }
+  .nav-brand-text { font-size: 14px; font-weight: 700; color: #1a1a2e; letter-spacing: .06em; }
+  .nav-item {
+    font-size: 13px; color: #605e5c;
+    padding: 14px 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .nav-item:hover { color: #1a1a2e; }
+  .nav-item.active { color: #1a1a2e; border-bottom-color: #e8b94a; font-weight: 600; }
+  .nav-item .chevron { font-size: 9px; opacity: .6; }
+
+  /* ── Hero ── */
+  .hero {
+    background: #1a1a2e;
+    position: relative;
+    padding: 36px 32px 32px;
+    overflow: hidden;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+  }
+  .hero-bg-shape {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 45%;
+    background: linear-gradient(135deg, #27500a 0%, #3b6d11 60%, #639922 100%);
+    clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  .hero-photo-placeholder {
+    position: absolute; right: 60px; bottom: 0;
+    width: 180px; height: 150px;
+    background: rgba(255,255,255,.07);
+    border-radius: 90px 90px 0 0;
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-greeting { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .hero-accent-bar { width: 64px; height: 5px; background: #e8b94a; border-radius: 3px; margin-bottom: 10px; }
+  .hero-subtitle { font-size: 14px; color: rgba(255,255,255,.6); }
+
+  /* ── App launcher tiles ── */
+  .app-launcher {
+    background: #f8f7f5;
+    border-bottom: 1px solid #edebe9;
+    padding: 16px 24px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+  }
+  .app-tile {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; cursor: pointer; flex-shrink: 0;
+    transition: transform .15s;
+  }
+  .app-tile:hover { transform: translateY(-2px); }
+  .app-tile-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #edebe9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+  .app-tile-label { font-size: 11px; color: #605e5c; text-align: center; max-width: 56px; line-height: 1.3; }
+
+  /* ── News section ── */
+  .news-section { background: #fff; padding: 0 24px; }
+  .news-tabs {
+    display: flex; gap: 4px;
+    padding: 14px 0 0;
+    border-bottom: 1px solid #edebe9;
+    overflow-x: auto;
+  }
+  .news-tab {
+    font-size: 13px; padding: 6px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #605e5c;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .news-tab:hover { background: #f3f2f1; }
+  .news-tab.active {
+    background: #1a1a2e; color: #fff;
+    font-weight: 600; border-color: #1a1a2e;
+  }
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px 0 20px;
+  }
+  .news-card {
+    border: 1px solid #edebe9;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow .15s;
+  }
+  .news-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+  .news-card-img {
+    height: 100px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: rgba(255,255,255,.7);
+    background-size: cover; background-position: center;
+  }
+  .news-card-body { padding: 12px; }
+  .news-author { font-size: 11px; color: #797775; margin-bottom: 5px; }
+  .news-title { font-size: 13px; font-weight: 600; color: #1a1a2e; line-height: 1.4; }
+  .news-meta {
+    font-size: 11px; color: #797775;
+    margin-top: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* ── Bottom 3-col ── */
+  .bottom-section {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: #fff;
+    border-top: 1px solid #edebe9;
+    gap: 0;
+  }
+  .bottom-col {
+    padding: 20px 24px;
+    border-right: 1px solid #edebe9;
+  }
+  .bottom-col:last-child { border-right: none; }
+  .col-heading {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700;
+    color: #1a1a2e;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 14px;
+  }
+  .col-heading-bar { width: 4px; height: 16px; background: #e8b94a; border-radius: 2px; }
+
+  /* Resources */
+  .res-search {
+    width: 100%;
+    background: #f3f2f1;
+    border: 1px solid #edebe9;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    color: #605e5c;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .res-search:focus { border-color: #1a1a2e; }
+  .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .res-btn {
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    border: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: opacity .15s, transform .12s;
+    text-align: left;
+  }
+  .res-btn:hover { opacity: .88; transform: translateY(-1px); }
+  .res-btn:active { transform: scale(.97); }
+  .res-btn.wide { grid-column: span 2; }
+  .res-btn.navy { background: #1a1a2e; color: #fff; }
+  .res-btn.green { background: #3b6d11; color: #fff; }
+  .res-btn.amber { background: #854f0b; color: #fff; }
+  .res-btn.teal { background: #0f6e56; color: #fff; }
+  .res-btn.blue { background: #185fa5; color: #fff; }
+  .res-btn.olive { background: #27500a; color: #fff; }
+
+  /* Shout-outs */
+  .shout-card {
+    border: 1px solid #edebe9;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #323130;
+  }
+  .shout-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .shout-avatars { display: flex; }
+  .shout-av {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .shout-av:not(:first-child) { margin-left: -8px; }
+  .shout-sender { font-size: 12px; }
+  .shout-sender strong { color: #1a1a2e; }
+  .shout-sender .recipient { color: #3b6d11; font-weight: 600; }
+  .shout-date { font-size: 11px; color: #797775; margin-top: 1px; }
+  .shout-text { color: #323130; }
+  .praise-btn {
+    margin-top: 12px;
+    padding: 6px 16px;
+    border: 1px solid #edebe9;
+    border-radius: 20px;
+    background: #fff;
+    font-size: 12px;
+    color: #323130;
+    font-weight: 600;
+    transition: background .15s;
+  }
+  .praise-btn:hover { background: #f3f2f1; }
+  .shout-nav { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+  .shout-nav-btn {
+    width: 24px; height: 24px;
+    border: 1px solid #edebe9;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 12px;
+    color: #323130;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shout-nav-btn:hover { background: #f3f2f1; }
+
+  /* Calendar */
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-month-label { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+  .cal-nav-btn {
+    background: none; border: none;
+    font-size: 16px; color: #605e5c;
+    padding: 2px 6px; border-radius: 4px;
+    transition: background .12s;
+  }
+  .cal-nav-btn:hover { background: #f3f2f1; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 2px; }
+  .cal-weekday { font-size: 10px; color: #797775; padding: 2px 0 4px; font-weight: 600; }
+  .cal-day-cell {
+    font-size: 12px; padding: 4px 2px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #323130;
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .12s;
+  }
+  .cal-day-cell:hover { background: #f3f2f1; }
+  .cal-day-cell.empty { cursor: default; }
+  .cal-day-cell.today { background: #1a1a2e; color: #fff; font-weight: 700; }
+  .cal-day-cell.has-event { color: #3b6d11; font-weight: 700; }
+  .cal-day-cell.selected { background: #e8b94a; color: #1a1a2e; font-weight: 700; }
+  .cal-event-card {
+    margin-top: 12px;
+    background: #eaf3de;
+    border-left: 4px solid #3b6d11;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+  }
+  .cal-event-date { font-size: 11px; color: #3b6d11; font-weight: 700; margin-bottom: 2px; }
+  .cal-event-name { font-size: 13px; font-weight: 600; color: #27500a; }
+  .cal-event-time { font-size: 11px; color: #3b6d11; margin-top: 2px; }
+  .cal-event-tag {
+    display: inline-block;
+    margin-top: 6px;
+    background: #1a1a2e; color: #fff;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+    letter-spacing: .03em;
+  }
+  .rsvp-link { font-size: 11px; color: #3b6d11; margin-top: 4px; display: block; cursor: pointer; }
+
+  /* ── Footer ── */
+  .site-footer {
+    background: #1a1a2e;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-text { font-size: 11px; color: rgba(255,255,255,.4); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .news-grid { grid-template-columns: 1fr; }
+    .bottom-section { grid-template-columns: 1fr; }
+    .bottom-col { border-right: none; border-bottom: 1px solid #edebe9; }
+    .bottom-col:last-child { border-bottom: none; }
+    .hero-bg-shape { width: 30%; }
+    .nav-item { padding: 12px 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SharePoint top bar ── -->
+<div class="sp-bar">
+  <span class="sp-logo">SharePoint</span>
+  <input class="sp-search" type="text" placeholder="Search this site">
+  <div class="sp-actions">
+    <div class="sp-icon" title="Notifications">&#9825;</div>
+    <div class="sp-icon" title="Settings">&#9881;</div>
+    <div class="sp-icon" title="Help">?</div>
+    <div class="sp-avatar" title="Your profile">JD</div>
+  </div>
+</div>
+
+<!-- ── Site nav ── -->
+<nav class="site-nav">
+  <div class="nav-brand">
+    <div class="nav-leaf"></div>
+    <span class="nav-brand-text">THE HUB</span>
+  </div>
+  <div class="nav-item active">Home</div>
+  <div class="nav-item">Company resources <span class="chevron">&#9660;</span></div>
+  <div class="nav-item">Employee resources <span class="chevron">&#9660;</span></div>
+  <div class="nav-item">Workspaces &amp; teams <span class="chevron">&#9660;</span></div>
+  <div class="nav-item">Marketing <span class="chevron">&#9660;</span></div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-photo-placeholder"></div>
+  <div class="hero-content">
+    <!-- 🔧 CUSTOMIZE: Change the name here -->
+    <div class="hero-greeting">Welcome, Emily!</div>
+    <div class="hero-accent-bar"></div>
+    <div class="hero-subtitle">Where do you want to go today?</div>
+  </div>
+</div>
+
+<!-- ── App launcher ── -->
+<div class="app-launcher">
+  <!-- 🔧 CUSTOMIZE: Update href links to your actual app URLs -->
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#b8860b">&#9654;</div>
+    <div class="app-tile-label">Paylocity</div>
+  </a>
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#185fa5;font-size:14px;font-weight:800">W</div>
+    <div class="app-tile-label">Workday</div>
+  </a>
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#3b6d11;font-size:13px">HD</div>
+    <div class="app-tile-label">Helpdesk</div>
+  </a>
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#185fa5;font-size:12px">SF</div>
+    <div class="app-tile-label">CRM</div>
+  </a>
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#993556;font-size:12px">&#10084;</div>
+    <div class="app-tile-label">Benefits</div>
+  </a>
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#534ab7;font-size:12px">OT</div>
+    <div class="app-tile-label">Online training</div>
+  </a>
+  <a href="#" class="app-tile">
+    <div class="app-tile-icon" style="color:#854f0b;font-size:12px">HR</div>
+    <div class="app-tile-label">Ask HR</div>
+  </a>
+</div>
+
+<!-- ── News ── -->
+<div class="news-section">
+  <div class="news-tabs">
+    <div class="news-tab active" onclick="switchTab(this)">All news</div>
+    <div class="news-tab" onclick="switchTab(this)">People</div>
+    <div class="news-tab" onclick="switchTab(this)">Events</div>
+    <div class="news-tab" onclick="switchTab(this)">How-tos</div>
+    <div class="news-tab" onclick="switchTab(this)">In the press</div>
+  </div>
+  <div class="news-grid">
+    <!-- 🔧 CUSTOMIZE: Replace background-color with background-image: url('your-image.jpg') -->
+    <div class="news-card">
+      <div class="news-card-img" style="background-color:#9fe1cb">
+      </div>
+      <div class="news-card-body">
+        <div class="news-author">Sabina Saetgareeva &middot; May 2, 2024</div>
+        <div class="news-title">Employee success stories: share your journey</div>
+        <div class="news-meta">
+          <span>&#128172; Comments (1)</span>
+          <span>&#128077; 1</span>
+        </div>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-card-img" style="background-color:#b5d4f4">
+      </div>
+      <div class="news-card-body">
+        <div class="news-author">Sabina Saetgareeva &middot; Feb 15, 2024</div>
+        <div class="news-title">Expanding our reach with new office</div>
+        <div class="news-meta">
+          <span>&#128172; Comments (0)</span>
+          <span>&#128077; 2</span>
+        </div>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-card-img" style="background-color:#fac775">
+      </div>
+      <div class="news-card-body">
+        <div class="news-author">Sabina Saetgareeva &middot; Feb 15, 2024</div>
+        <div class="news-title">Opening of our latest exhibit "Entertainment Nation"</div>
+        <div class="news-meta">
+          <span>&#128172; Comments (5)</span>
+          <span>&#128077; 3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Bottom 3-col ── -->
+<div class="bottom-section">
+
+  <!-- Resources -->
+  <div class="bottom-col">
+    <div class="col-heading"><div class="col-heading-bar"></div>Top resources</div>
+    <input class="res-search" type="text" placeholder="Search forms &amp; templates">
+    <div class="res-grid">
+      <!-- 🔧 CUSTOMIZE: Update onclick or href for each resource -->
+      <button class="res-btn navy">&#128196; Request forms</button>
+      <button class="res-btn green">&#9733; Applications</button>
+      <button class="res-btn amber">&#128230; Templates</button>
+      <button class="res-btn teal">&#128203; Projects</button>
+      <button class="res-btn blue">&#128366; Employee handbook</button>
+      <button class="res-btn olive">&#128274; Policies</button>
+      <button class="res-btn green wide">&#128247; Marketing collateral</button>
+      <button class="res-btn navy wide">&#128240; Newsletters</button>
+    </div>
+  </div>
+
+  <!-- Shout-outs -->
+  <div class="bottom-col">
+    <div class="col-heading"><div class="col-heading-bar"></div>Shout-outs</div>
+    <div class="shout-card">
+      <div class="shout-header">
+        <div class="shout-avatars">
+          <div class="shout-av" style="background:#185fa5">SS</div>
+          <div class="shout-av" style="background:#3b6d11">YP</div>
+        </div>
+        <div>
+          <div class="shout-sender">
+            <strong>Sabina Saetgareeva</strong> recognized
+            <span class="recipient">Yaroslav Pentsarskyy</span>
+          </div>
+          <div class="shout-date">on June 11</div>
+        </div>
+      </div>
+      <div class="shout-text">
+        I want to give a huge shout-out to Yaro for his exceptional coordination between the Development, QA, DevOps, and Support teams in quickly addressing and resolving the system outage last Friday. Critical systems were restored without any data loss — thank you!
+      </div>
+      <button class="praise-btn">&#128079; Give praise</button>
+    </div>
+    <div class="shout-nav">
+      <button class="shout-nav-btn">&#8592;</button>
+      <button class="shout-nav-btn">&#8594;</button>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="bottom-col">
+    <div class="col-heading"><div class="col-heading-bar"></div>Calendar</div>
+    <div class="cal-header">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8592;</button>
+      <span class="cal-month-label" id="cal-month-label"></span>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">&#8594;</button>
+    </div>
+    <div class="cal-grid" id="cal-grid">
+      <!-- Populated by JS -->
+    </div>
+    <div class="cal-event-card">
+      <div class="cal-event-date" id="cal-event-date">26 Jul</div>
+      <div class="cal-event-name">New hire orientation</div>
+      <div class="cal-event-time">4:00 PM – 5:00 PM</div>
+      <span class="cal-event-tag">Business</span>
+      <a class="rsvp-link">+ RSVP</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="site-footer">
+  <!-- 🔧 CUSTOMIZE: Update company name and contact email -->
+  <span class="footer-text">Copyright &copy; 2024 Your Company</span>
+  <span class="footer-text">Intranet contact: support@yourcompany.com</span>
+</footer>
+
+<script>
+  /* ── News tab switcher ── */
+  function switchTab(el) {
+    document.querySelectorAll('.news-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* ── Calendar ── */
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  const DAYS   = ['S','M','T','W','T','F','S'];
+
+  // 🔧 CUSTOMIZE: Add your event dates here  { month: 0-based, day: number }
+  const EVENTS = [
+    { month: 6, day: 9  },   // Jul 9
+    { month: 6, day: 26 },   // Jul 26
+  ];
+
+  let viewDate = new Date(2024, 6, 1);   // Start on July 2024
+
+  function renderCalendar() {
+    const year  = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const today = new Date();
+
+    document.getElementById('cal-month-label').textContent =
+      MONTHS[month] + ' ' + year;
+
+    const firstDay   = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const eventDays = EVENTS
+      .filter(e => e.month === month)
+      .map(e => e.day);
+
+    let html = DAYS.map(d => `<div class="cal-weekday">${d}</div>`).join('');
+
+    for (let i = 0; i < firstDay; i++) {
+      html += `<div class="cal-day-cell empty"></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const isToday = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+      const hasEvent = eventDays.includes(d);
+      const cls = [
+        'cal-day-cell',
+        isToday  ? 'today'     : '',
+        hasEvent ? 'has-event' : ''
+      ].filter(Boolean).join(' ');
+      html += `<div class="${cls}" onclick="selectDay(${d})">${d}</div>`;
+    }
+
+    document.getElementById('cal-grid').innerHTML = html;
+
+    const m = MONTHS[month].slice(0,3);
+    document.getElementById('cal-event-date').textContent =
+      eventDays.length ? eventDays[0] + ' ' + m : '—';
+  }
+
+  function changeMonth(dir) {
+    viewDate.setMonth(viewDate.getMonth() + dir);
+    renderCalendar();
+  }
+
+  function selectDay(d) {
+    document.querySelectorAll('.cal-day-cell').forEach(el => {
+      el.classList.remove('selected');
+      if (parseInt(el.textContent) === d && !el.classList.contains('empty')) {
+        el.classList.add('selected');
+      }
+    });
+  }
+
+  renderCalendar();
+</script>
+</body>
+</html>
